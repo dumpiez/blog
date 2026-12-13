@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { entryHref, excerpt } from '../../utils/content';
-import { formatDay, formatTime } from '../../utils/date';
+import { formatDayOfMonth, formatTime, formatWeekday } from '../../utils/date';
 
 interface Props {
   entry: CollectionEntry<'daily'>;
@@ -16,17 +16,20 @@ const summary = excerpt(entry.body ?? '', 170);
 
 <li>
   <a class="entry-card diary-card" href={href}>
-    <article class="diary-entry">
+    <article class:list={['diary-entry', data.title && 'has-title']}>
+      {
+        data.title && <h3 class="diary-title">{data.title}</h3>
+      }
+
       <time class="diary-date" datetime={data.date.toISOString()}>
-        <span class="day">{formatDay(data.date)}</span>
-        <span class="time">{formatTime(data.date)}</span>
+        <span class="date-number">{formatDayOfMonth(data.date)}</span>
+        <span class="date-side">
+          <span class="date-weekday">{formatWeekday(data.date)}</span>
+          <span class="date-time">{formatTime(data.date)}</span>
+        </span>
       </time>
 
-      <div class="diary-main">
-        {
-          data.title && <h3 class="diary-title">{data.title}</h3>
-        }
-
+      <div class="diary-text">
         {
           summary && (
             <p class:list={['diary-excerpt', { 'is-lead': !data.title }]}>{summary}</p>

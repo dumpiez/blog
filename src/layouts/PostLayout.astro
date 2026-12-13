@@ -4,6 +4,7 @@ import BaseLayout from './BaseLayout.astro';
 import TableOfContents, {
   type TocHeading,
 } from '../components/post/TableOfContents.astro';
+import MobileTocBar from '../components/post/MobileTocBar.astro';
 import { siteConfig } from '../config/site';
 import { formatFullDate } from '../utils/date';
 
@@ -52,10 +53,12 @@ const description = data.description ?? siteConfig.description;
 
     {
       hasToc && (
-        <aside class="toc-aside">
+        <aside class="toc-aside" id="article-outline">
           <TableOfContents headings={headings} />
         </aside>
       )
     }
   </div>
+
+  {hasToc && <MobileTocBar title={data.title} />}
 </BaseLayout>

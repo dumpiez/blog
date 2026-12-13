@@ -1,0 +1,90 @@
+---
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+{
+  /* Mobile only (CSS hides this above 600px): appears once the article
+     title has scrolled off the top; the button opens the outline as a
+     pop-up panel. */
+  <div class="mobile-toc-bar" data-mobile-toc-bar>
+    <span class="mobile-toc-title">{title}</span>
+    <button
+      class="mobile-toc-button"
+      type="button"
+      data-mobile-toc-button
+      aria-haspopup="dialog"
+      aria-expanded="false"
+      aria-controls="article-outline"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path>
+      </svg>
+      Outline
+    </button>
+  </div>
+}
+
+<script>
+  const bar = document.querySelector('[data-mobile-toc-bar]');
+  const button = document.querySelector('[data-mobile-toc-button]');
+  const aside = document.getElementById('article-outline');
+  const titleEl = document.querySelector('.entry-page-header h1');
+
+  if (bar && button && aside && titleEl) {
+    const root = document.documentElement;
+
+    const setOpen = (open: boolean) => {
+      root.classList.toggle('toc-open', open);
+      button.setAttribute('aria-expanded', String(open));
+      document.body.style.overflow = open ? 'hidden' : '';
+    };
+
+    const close = () => setOpen(false);
+
+    button.addEventListener('click', () => {
+      setOpen(!root.classList.contains('toc-open'));
+    });
+
+    /* Show the bar once the title's bottom edge scrolls above the
+       bar's resting line (72px from the viewport top). A plain scroll
+       check is used instead of IntersectionObserver with a shrunken
+       root: at the crossing moment the title's top is still positive,
+       so a `top < 0` test there would never become true afterwards. */
+    const updateBar = () => {
+      const pastTitle = titleEl.getBoundingClientRect().bottom < 72;
+      bar.classList.toggle('is-visible', pastTitle);
+    };
+
+    addEventListener('scroll', updateBar, { passive: true });
+    addEventListener('resize', updateBar);
+    updateBar();
+
+    /* Close via the panel's close button, a backdrop click, a TOC
+       link (hash jump still happens), or Escape. */
+    document.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement;
+
+      if (target.closest('.toc-close') || target.closest('.toc-item a')) {
+        close();
+      } else if (target === aside) {
+        close();
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') close();
+    });
+  }
+</script>

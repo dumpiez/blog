@@ -25,9 +25,19 @@ function pad(value: number): string {
  * displayed time identical in dev, in CI, and on any build machine.
  */
 
+/** e.g. "13" — the day of the month, shown large in diary cards */
+export function formatDayOfMonth(date: Date): string {
+  return pad(date.getUTCDate());
+}
+
+/** e.g. "Sun" */
+export function formatWeekday(date: Date): string {
+  return WEEKDAYS[date.getUTCDay()];
+}
+
 /** e.g. "13 Sat" */
 export function formatDay(date: Date): string {
-  return `${pad(date.getUTCDate())} ${WEEKDAYS[date.getUTCDay()]}`;
+  return `${formatDayOfMonth(date)} ${formatWeekday(date)}`;
 }
 
 /** e.g. "22:10" (24-hour clock) */

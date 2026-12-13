@@ -55,6 +55,21 @@ export function excerpt(markdown: string, length = 160): string {
   return `${text.slice(0, length).trimEnd()}…`;
 }
 
+/** Estimated reading time at ~200 words per minute, e.g. "3 min read". */
+export function readingTime(markdown: string): string {
+  const text = markdown
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/`[^`]*`/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/<[^>]+>/g, ' ');
+
+  const words = text.split(/\s+/).filter(Boolean).length;
+  const minutes = Math.max(1, Math.ceil(words / 200));
+
+  return `${minutes} min read`;
+}
+
 /** Title used on diary pages when the entry has no explicit title. */
 export function diaryTitle(entry: DiaryEntry): string {
   return entry.data.title ?? formatMonthYear(entry.data.date);

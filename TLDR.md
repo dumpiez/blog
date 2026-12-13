@@ -86,7 +86,7 @@ src/pages/              [...page].astro (diary home), daily/[slug].astro,
                         posts/[...page].astro, posts/[slug].astro, 404.astro
 src/styles/global.css   ALL styling: @font-face, tokens, light/dark, cards, TOC, prose
 src/utils/
-  date.ts               UTC-getter formatters (13 Sun · 21:30, December 2026, month keys)
+  date.ts               UTC-getter formatters (large day number, weekday/time meta)
   content.ts            sort desc, group-by-month, excerpt(), hrefs, isVisible(draft)
 public/fonts/           ChillRoundF-subset.woff2 (46 KB) + ChillRoundF-OFL.txt
 public/                 favicon.svg ("d" mark), robots.txt
@@ -108,8 +108,8 @@ public/                 favicon.svg ("d" mark), robots.txt
   free space | 720px reading column | free space + outline (`1fr / 720px / 1fr`
   grid, ≥1240px viewport, 1320px container). Equal side tracks keep the reading
   column centred; the outline lives in the right track and pushes nothing.
-  It is *delayed-sticky* — the aside has `padding-top: 11rem` so the outline
-  scrolls with the page first, then sticks at `top: 72px` once you reach it.
+  It starts aligned with the article title (aside `padding-top: 1.65rem` clears
+  the eyebrow) and sticks at `top: 72px` once the title scrolls past it.
   <1240px: outline stacks as a block above the centred article. Scrollspy
   (IntersectionObserver) highlights the current section. No headings → no outline.
 - **Prose:** headings, quotes, tables, dual-theme syntax highlighting, images,

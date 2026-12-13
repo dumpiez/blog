@@ -379,29 +379,76 @@ hr {
   border-bottom-color: var(--accent);
 }
 
+/* Two rows: [free space | title] over [date number | description],
+   so the big day number sits on the crossing between the title and
+   description rows (centred on their shared boundary). Without a
+   title, date + description share the first row, centred. */
 .diary-entry {
   display: grid;
   grid-template-columns: 5.5rem minmax(0, 1fr);
-  gap: 1.1rem;
+  column-gap: 1.1rem;
+  row-gap: 0.35rem;
+  align-items: start;
+}
+
+.diary-entry .diary-title {
+  grid-column: 2;
+}
+
+.diary-entry.has-title .diary-date {
+  grid-row: 2;
+  /* Centre the date block on the boundary between the title row and
+     the description row (the row gap is 0.35rem). */
+  align-self: start;
+  transform: translateY(calc(-50% - 0.175rem));
+}
+
+.diary-entry.has-title .diary-text {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.diary-text {
+  min-width: 0;
 }
 
 .diary-date {
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
-  padding-top: 0.2rem;
+  align-items: center;
+  align-self: center;
+  gap: 0.3rem;
+  text-align: center;
   font-size: 0.8rem;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
-.diary-date .time {
+/* Day-of-month only, large like daybook; weekday/time stay small. */
+.diary-date .date-number {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.diary-date .date-side {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
   font-size: 0.76rem;
   color: var(--text-muted);
 }
 
+.diary-date .date-time::before {
+  content: '·';
+  margin-right: 0.45rem;
+}
+
 .diary-title {
-  margin: 0 0 0.35rem;
+  margin: 0;
   font-family: var(--font-serif);
   font-size: 1.2rem;
   line-height: 1.35;
@@ -410,6 +457,19 @@ hr {
 .diary-excerpt {
   margin: 0 0 0.55rem;
   color: var(--text-secondary);
+  /* Never extend below the date block: the date is ~2 text lines tall. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+/* With a title the date straddles the title/description boundary, so
+   only its lower half sits beside the description — one line only. */
+.diary-entry.has-title .diary-excerpt {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
 }
 
 .diary-excerpt.is-lead {
@@ -436,12 +496,29 @@ hr {
   line-height: 1.6;
 }
 
+.read-time {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .read-link {
   margin-left: auto;
   color: var(--text-muted);
   font-size: 0.8rem;
   text-decoration: none;
   border-bottom: 1px dotted var(--border-strong);
+}
+
+/* Desktop diary cards: "Read this entry" hugs the left of the text
+   column (still right of the date column) instead of the right edge:
+     [ free space | Title ]
+     [ date       | Description ]
+     [ free space | Read this entry ] */
+@media (min-width: 601px) {
+  .diary-entry .read-link {
+    margin-left: 0;
+  }
 }
 
 .read-link:hover {
@@ -592,9 +669,10 @@ hr {
    Tracks are 1fr / 720px / 1fr, so the reading column is centred
    and the outline owns the start of the right free track — neither
    pushes the other. Below 1240px the outline stacks above the
-   (still centred, 720px) article. On wide screens the outline only
-   sticks once scrolled to: the aside's top padding makes it travel
-   with the page first, then `position: sticky` takes over.
+   (still centred, 720px) article. On wide screens the outline starts
+   aligned with the article title (the aside's top padding clears
+   the eyebrow) and sticks at `top: 72px` once the title scrolls
+   past that offset.
    --------------------------------------------------------------- */
 
 .entry-layout {
@@ -628,6 +706,10 @@ hr {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--bg-soft);
+  /* Stacked layout (below 1240px): cap the height so a long outline
+     scrolls internally instead of pushing the article far down. */
+  max-height: 45vh;
+  overflow-y: auto;
 }
 
 .toc-title {
@@ -637,6 +719,17 @@ hr {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--accent);
+}
+
+/* Close button only exists for the mobile pop-up outline. */
+.toc-close {
+  display: none;
+}
+
+/* Mobile article bar (title + Outline button); shown only ≤600px
+   once the article title has scrolled off the top. */
+.mobile-toc-bar {
+  display: none;
 }
 
 .toc-list {
@@ -664,17 +757,39 @@ hr {
   font-weight: 700;
 }
 
-.toc-item.depth-3 a {
-  padding-left: 0.9rem;
+/* Nested outline: ## is the top-level heading (articles use no #),
+   so it renders bold with no marker; deeper headings indent further
+   and carry a dash marker, mirroring the ## / ### / #### structure
+   of the source — e.g. "Title", "– Subtitle", "– Sub-sub". */
+.toc-item.depth-2 a {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.toc-item.depth-3 a::before,
+.toc-item.depth-4 a::before,
+.toc-item.depth-5 a::before,
+.toc-item.depth-6 a::before {
+  content: '–';
+  margin-right: 0.45rem;
+  color: var(--text-muted);
+  font-weight: 400;
 }
 
 .toc-item.depth-4 a {
+  padding-left: 0.9rem;
+}
+
+.toc-item.depth-5 a {
   padding-left: 1.8rem;
 }
 
-.toc-item.depth-5 a,
 .toc-item.depth-6 a {
   padding-left: 2.7rem;
+}
+
+.toc-item a.is-active::before {
+  color: var(--accent);
 }
 
 @media (min-width: 1240px) {
@@ -694,7 +809,7 @@ hr {
     grid-column: 3;
     grid-row: 1;
     order: initial;
-    padding-top: 11rem;
+    padding-top: 1.65rem; /* aligns the outline with the <h1>, below the eyebrow */
     padding-left: 2rem;
   }
 
@@ -725,7 +840,9 @@ hr {
 
 .prose h2,
 .prose h3,
-.prose h4 {
+.prose h4,
+.prose h5,
+.prose h6 {
   font-family: var(--font-serif);
   line-height: 1.3;
   letter-spacing: -0.01em;
@@ -734,17 +851,67 @@ hr {
 
 .prose h2 {
   margin: 2.2em 0 0.6em;
-  font-size: 1.5rem;
+  font-size: 1.9rem;
 }
 
 .prose h3 {
+  margin: 2.2em 0 0.6em;
+  font-size: 1.5rem;
+}
+
+.prose h4 {
   margin: 1.9em 0 0.5em;
   font-size: 1.25rem;
 }
 
-.prose h4 {
+.prose h5 {
   margin: 1.7em 0 0.5em;
   font-size: 1.08rem;
+}
+
+.prose h6 {
+  margin: 1.6em 0 0.5em;
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+/* Divider line under every heading. ## is the top-level heading
+   (articles use no #), so it gets the longest line, tapering with
+   depth: 100% / 80% / 60% / 42% / 30%. */
+.prose h2::after,
+.prose h3::after,
+.prose h4::after,
+.prose h5::after,
+.prose h6::after {
+  content: '';
+  display: block;
+  height: 1px;
+  margin-top: 0.4em;
+  border-radius: 999px;
+  background: var(--border-strong);
+  opacity: 0.4;
+}
+
+.prose h2::after {
+  width: 100%;
+}
+
+.prose h3::after {
+  width: 80%;
+}
+
+.prose h4::after {
+  width: 60%;
+}
+
+.prose h5::after {
+  width: 42%;
+}
+
+.prose h6::after {
+  width: 30%;
 }
 
 .prose a {
@@ -910,13 +1077,291 @@ hr {
   }
 
   .diary-entry {
-    grid-template-columns: 1fr;
-    gap: 0.25rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0.25rem;
+    column-gap: 1rem;
+  }
+
+  .diary-entry .diary-title {
+    grid-column: auto;
+  }
+
+  .diary-entry.has-title .diary-date,
+  .diary-entry.has-title .diary-text {
+    grid-row: auto;
+    grid-column: auto;
+    transform: none;
+  }
+
+  /* Small screens: title, description, date byline, then the read link
+     last — the date never goes past the footer. `display: contents`
+     lets the excerpt and footer take part in the card grid directly. */
+  .diary-entry .diary-text {
+    display: contents;
+  }
+
+  .diary-entry.has-title .diary-title {
+    grid-row: 1;
+  }
+
+  .diary-entry.has-title .diary-excerpt {
+    grid-row: 2;
+  }
+
+  .diary-entry.has-title .diary-date {
+    grid-row: 3;
+  }
+
+  /* Title and description span both columns; the date and the read
+     link share the last row, read link bottom-aligned with the
+     date's lowest line (the time). */
+  .diary-entry .diary-title,
+  .diary-entry .diary-excerpt {
+    grid-column: 1 / -1;
+  }
+
+  .diary-entry.has-title .entry-footer {
+    grid-row: 3;
+    grid-column: 2;
+    align-self: end;
+  }
+
+  .diary-entry:not(.has-title) .diary-excerpt {
+    grid-row: 1;
+  }
+
+  .diary-entry:not(.has-title) .diary-date {
+    grid-row: 2;
+  }
+
+  .diary-entry:not(.has-title) .entry-footer {
+    grid-row: 2;
+    grid-column: 2;
+    align-self: end;
+  }
+
+  /* On mobile the date is in its own row, so the description is not
+     beside it — the two-line clamp applies either way. */
+  .diary-entry.has-title .diary-excerpt {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
   }
 
   .diary-date {
     flex-direction: row;
-    gap: 0.5rem;
+    align-items: center;
+    justify-content: flex-start;
+    transform: none;
+    margin-top: 0.35rem;
+    gap: 0.6rem;
+    text-align: left;
+  }
+
+  /* Weekday stacked over time, immediately right of the number. */
+  .diary-date .date-side {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.1rem;
+  }
+
+  .diary-date .date-time::before {
+    content: none;
+  }
+
+  .diary-date .date-number {
+    font-size: 1.3rem;
+  }
+
+  /* --- Small-screen sizing & tap targets --- */
+
+  .container {
+    padding-inline: 1rem;
+  }
+
+  .site-brand {
+    font-size: 1.15rem;
+  }
+
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding-block: 0.4rem;
+    font-size: 0.95rem;
+  }
+
+  .theme-toggle {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .entry-card {
+    padding: 1rem 1.1rem;
+  }
+
+  .diary-title {
+    font-size: 1.1rem;
+  }
+
+  .post-title {
+    font-size: 1.3rem;
+  }
+
+  .read-link {
+    padding-block: 0.35rem;
+  }
+
+  .pagination {
+    gap: 0.4rem;
+  }
+
+  .pagination a,
+  .pagination span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+  }
+
+  .toc {
+    padding: 0.85rem 1rem;
+    max-height: 38vh;
+  }
+
+  /* Phones: the outline stays hidden until the top-bar button opens
+     it as a pop-up panel. */
+  .toc-aside {
+    display: none;
+  }
+
+  :root.toc-open .toc-aside {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    order: initial;
+    background: rgba(20, 18, 22, 0.45);
+  }
+
+  :root.toc-open .toc {
+    position: relative;
+    margin: 4.75rem 1rem 1rem;
+    max-height: calc(100dvh - 6.5rem);
+    background: var(--bg);
+  }
+
+  .toc-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 0.45rem;
+    right: 0.6rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 1.15rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .mobile-toc-bar {
+    display: flex;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 1rem;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    visibility: hidden;
+    transform: translateY(-100%);
+    transition: transform 0.25s ease, visibility 0s linear 0.25s;
+  }
+
+  .mobile-toc-bar.is-visible {
+    visibility: visible;
+    transform: none;
+    transition: transform 0.25s ease;
+  }
+
+  .mobile-toc-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .mobile-toc-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex: none;
+    min-height: 2.5rem;
+    padding: 0.45rem 0.8rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--bg-soft);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  .mobile-toc-button svg {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+  }
+
+  .toc-item a {
+    padding: 0.5rem 0;
+    font-size: 0.9rem;
+  }
+
+  .entry-page-header h1,
+  .page-intro h1 {
+    overflow-wrap: anywhere;
+  }
+
+  .prose table {
+    font-size: 0.85rem;
+  }
+
+  .prose th,
+  .prose td {
+    padding: 0.4rem 0.5rem;
+    overflow-wrap: anywhere;
+  }
+
+  .footer-inner {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+@media (max-width: 400px) {
+  .entry-card {
+    padding: 0.9rem;
+  }
+
+  .diary-date .date-number {
+    font-size: 1.15rem;
+  }
+
+  .site-nav {
+    gap: 0.4rem 0.9rem;
   }
 }
 

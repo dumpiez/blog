@@ -1,6 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { postHref } from '../../utils/content';
+import { postHref, readingTime } from '../../utils/content';
 import { formatFullDate } from '../../utils/date';
 
 interface Props {
@@ -23,6 +23,7 @@ const href = postHref(entry);
     {data.description && <p class="post-description">{data.description}</p>}
 
     <div class="entry-footer">
+      <span class="read-time">{readingTime(entry.body ?? '')}</span>
       <span class="read-link">Read article →</span>
     </div>
   </a>

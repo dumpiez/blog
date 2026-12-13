@@ -80,8 +80,9 @@ listings, detail pages, or the creation scripts.
 Notes:
 
 - Dates are wall-clock times. All formatters in `src/utils/date.ts` use UTC
-  getters, so `2026-12-13T21:30:00` renders as `13 Sun · 21:30` identically in
-  dev, CI, and production builds regardless of machine timezone.
+  getters, so `2026-12-13T21:30:00` renders as a large `13` with `Sun · 21:30`
+  beneath it, identically in dev, CI, and production builds regardless of
+  machine timezone.
 - `draft: true` hides an entry from production builds but keeps it visible under
   `pnpm dev` for previewing.
 
@@ -124,9 +125,10 @@ links; the card is naturally keyboard-focusable.
   column, free space — so the text is exactly centred and the outline occupies
   the start of the right free track (with a 2rem gap); neither pushes the other.
   Below 1240px the outline stacks as a block above the still-centred article.
-- **Delayed sticky:** the outline's aside spans the article's full height with
-  `padding-top: 11rem`, so the outline first scrolls naturally with the page and
-  only sticks (`position: sticky; top: 72px`) once the reader scrolls up to it.
+- **Aligned with the title, then sticky:** the aside spans the article's full
+  height with `padding-top: 1.65rem`, so the outline starts level with the
+  article title (below the eyebrow) and sticks (`position: sticky; top: 72px`)
+  once the title scrolls past that offset.
 - Scrollspy highlights the section currently being read
   (`IntersectionObserver`, `src/components/post/TableOfContents.astro`).
 

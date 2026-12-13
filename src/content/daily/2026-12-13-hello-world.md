@@ -27,3 +27,5 @@ i am not a critic nor a reviewer, i am not good at critiquing nor reviewing.
 i am just someone who happened to have consumed a certain media, or someone who happened to have experienced something in real life.
 
 thanks for reading!
+
+_ps. i bought two novels recently so just wait until i get around to actually reading it for an article (⁠ ⁠/⁠^⁠ω⁠^⁠)⁠/⁠♪⁠♪_

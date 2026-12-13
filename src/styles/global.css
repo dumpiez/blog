@@ -203,6 +203,10 @@ hr {
   color: var(--accent);
 }
 
+.site-brand:active {
+  opacity: 0.6;
+}
+
 .site-nav {
   display: flex;
   align-items: center;
@@ -223,6 +227,10 @@ hr {
   color: var(--text);
 }
 
+.site-nav a:active {
+  opacity: 0.6;
+}
+
 .site-nav a[aria-current='page'] {
   color: var(--accent);
   border-bottom-color: var(--accent);
@@ -241,12 +249,20 @@ hr {
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  transition: color 0.15s ease, border-color 0.15s ease, transform 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .theme-toggle:hover {
   color: var(--accent);
   border-color: var(--accent);
+}
+
+.theme-toggle:active {
+  transform: scale(0.92);
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .theme-toggle svg {
@@ -302,6 +318,41 @@ hr {
   color: var(--text-muted);
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
+}
+
+/* Diary home header: title block left, live clock right. */
+.home-intro {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem 2rem;
+}
+
+.time-for-me {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.15rem;
+  padding-top: 0.45rem;
+  text-align: right;
+}
+
+.time-value {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Small like the card read-links: muted, dotted underline. */
+.time-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  border-bottom: 1px dotted var(--border-strong);
+  padding-bottom: 0.1rem;
 }
 
 .section-label {
@@ -374,6 +425,12 @@ hr {
   background: var(--bg-soft);
   color: var(--text);
   transform: translateY(-1px);
+}
+
+.entry-card:active {
+  transform: translateY(0) scale(0.995);
+  background: var(--accent-soft);
+  border-color: var(--accent);
 }
 
 .entry-card:hover .read-link {
@@ -595,6 +652,12 @@ hr {
   color: var(--text);
 }
 
+.pagination a:active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .pagination .current {
   background: var(--accent-soft);
   color: var(--accent);
@@ -662,6 +725,10 @@ hr {
 
 .back-link:hover {
   color: var(--accent);
+}
+
+.back-link:active {
+  opacity: 0.6;
 }
 
 /* ---------------------------------------------------------------
@@ -788,18 +855,57 @@ hr {
 
 .toc-item a.is-active {
   color: var(--accent);
-  font-size: 0.9rem;
   font-weight: 600;
   text-shadow: 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
-/* Nested outline: ## is the top-level heading (articles use no #),
-   so it renders bold with no marker; deeper headings live in nested
-   sub-lists (indented by the list structure itself, with a guide
-   line + horizontal connector ticks joining each entry to it). */
+/* Nested outline: # and ## share the top-level style (semibold,
+   primary text, no marker) apart from font size; deeper headings
+   live in nested sub-lists (indented by the list structure itself,
+   with a guide line + horizontal connector ticks joining each
+   entry to it). Levels dim by text opacity: # 100% · ## 90% ·
+   ### 70% · #### 60% · ##### 50% · ###### 40%. */
+.toc-item.depth-1 a,
 .toc-item.depth-2 a {
-  color: var(--text);
   font-weight: 600;
+}
+
+.toc-item.depth-1 a {
+  color: color-mix(in srgb, var(--text) 100%, transparent);
+}
+
+.toc-item.depth-2 a {
+  color: color-mix(in srgb, var(--text) 90%, transparent);
+}
+
+.toc-item.depth-3 a {
+  color: color-mix(in srgb, var(--text) 70%, transparent);
+}
+
+.toc-item.depth-4 a {
+  color: color-mix(in srgb, var(--text) 60%, transparent);
+}
+
+.toc-item.depth-5 a {
+  color: color-mix(in srgb, var(--text) 50%, transparent);
+}
+
+.toc-item.depth-6 a {
+  color: color-mix(in srgb, var(--text) 40%, transparent);
+}
+
+/* Hover/active accent wins over the dimmed depth colours above. */
+.toc-item.depth-1 a:hover,
+.toc-item.depth-2 a:hover,
+.toc-item.depth-3 a:hover,
+.toc-item.depth-4 a:hover,
+.toc-item.depth-5 a:hover,
+.toc-item.depth-6 a:hover {
+  color: var(--accent);
+}
+
+.toc-item a:active {
+  opacity: 0.65;
 }
 
 /* Indentation comes from the nested list structure; the left border
@@ -834,7 +940,12 @@ hr {
 
 /* Higher specificity than the depth-2 top-level rule above, so the
    active top-level entry also turns pink (not just its background). */
-.toc-item.depth-2 a.is-active {
+.toc-item.depth-1 a.is-active,
+.toc-item.depth-2 a.is-active,
+.toc-item.depth-3 a.is-active,
+.toc-item.depth-4 a.is-active,
+.toc-item.depth-5 a.is-active,
+.toc-item.depth-6 a.is-active {
   color: var(--accent);
   font-weight: 600;
 }
@@ -856,15 +967,24 @@ hr {
     grid-column: 3;
     grid-row: 1;
     order: initial;
-    padding-top: 1.65rem; /* aligns the outline with the <h1>, below the eyebrow */
+    padding-top: 0; /* label aligns with the eyebrow; card aligns with the title */
+    margin-top: -0.4rem; /* cancels the line-box strut offset */
     padding-left: 2rem;
+    /* The label + card stick together as one unit. */
+    position: sticky;
+    top: 72px;
+    align-self: start;
   }
 
   .entry-layout.has-toc .toc {
-    position: sticky;
-    top: 72px;
-    max-height: calc(100vh - 96px);
+    max-height: calc(100vh - 8.5rem);
     overflow-y: auto;
+  }
+
+  /* Tighten the label's bottom margin so the card's top edge lands
+     level with the article title (the label sits beside the eyebrow). */
+  .entry-layout.has-toc .toc-title {
+    margin-bottom: 0.1rem;
   }
 }
 
@@ -885,6 +1005,7 @@ hr {
   margin: 0 0 1.15em;
 }
 
+.prose h1,
 .prose h2,
 .prose h3,
 .prose h4,
@@ -894,6 +1015,12 @@ hr {
   line-height: 1.3;
   letter-spacing: -0.01em;
   scroll-margin-top: 96px;
+}
+
+/* # and ## share the same style; only the font size differs. */
+.prose h1 {
+  margin: 2.2em 0 0.6em;
+  font-size: 2.2rem;
 }
 
 .prose h2 {
@@ -924,9 +1051,9 @@ hr {
   color: var(--text-secondary);
 }
 
-/* Divider line under every heading. ## is the top-level heading
-   (articles use no #), so it gets the longest line, tapering with
-   depth: 100% / 80% / 60% / 42% / 30%. */
+/* Divider line under every heading. # and ## share the longest
+   line, tapering with depth: 100% / 80% / 60% / 42% / 30%. */
+.prose h1::after,
 .prose h2::after,
 .prose h3::after,
 .prose h4::after,
@@ -941,6 +1068,7 @@ hr {
   opacity: 0.4;
 }
 
+.prose h1::after,
 .prose h2::after {
   width: 100%;
 }
@@ -963,6 +1091,16 @@ hr {
 
 .prose a {
   color: var(--accent);
+  text-decoration-thickness: 1px;
+  transition: opacity 0.15s ease, text-decoration-thickness 0.15s ease;
+}
+
+.prose a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.prose a:active {
+  opacity: 0.65;
 }
 
 .prose ul,
@@ -1121,6 +1259,27 @@ hr {
 
   .main-content {
     padding-block: 2rem 3rem;
+  }
+
+  /* Articles: title sits just below the navbar on phones. The
+     hidden TOC aside leaves an empty grid row, so the row gap
+     (which would add 2.5rem after it) is removed here too. */
+  .main-content:has(.entry-main) {
+    padding-top: 0.75rem;
+  }
+
+  .entry-layout {
+    row-gap: 0;
+  }
+
+  .home-intro {
+    flex-direction: column;
+  }
+
+  .time-for-me {
+    align-items: flex-start;
+    padding-top: 0;
+    text-align: left;
   }
 
   .diary-entry {
@@ -1288,12 +1447,13 @@ hr {
     inset: 0;
     z-index: 60;
     order: initial;
+    padding: 4.75rem 1rem 1rem;
     background: rgba(20, 18, 22, 0.45);
   }
 
   :root.toc-open .toc {
     position: relative;
-    margin: 4.75rem 1rem 1rem;
+    margin: 0;
     max-height: calc(100dvh - 6.5rem);
     background: var(--bg);
   }
@@ -1315,6 +1475,11 @@ hr {
     font-size: 1.15rem;
     line-height: 1;
     cursor: pointer;
+  }
+
+  /* Phones: no "Outline" label above the pop-up panel while it is open. */
+  :root.toc-open .toc-title {
+    display: none;
   }
 
   .mobile-toc-bar {
@@ -1364,6 +1529,27 @@ hr {
     font: inherit;
     font-size: 0.85rem;
     cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.15s ease,
+      border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .mobile-toc-button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .mobile-toc-button:active {
+    transform: scale(0.96);
+  }
+
+  .toc-close:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .toc-close:active {
+    transform: scale(0.92);
   }
 
   .mobile-toc-button svg {

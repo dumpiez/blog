@@ -83,6 +83,27 @@ function updateScrollspy() {
 }
 
 /* ---------------------------------------------------------------
+   "Time for me" clock (diary home) — Asia/Jakarta, ticks every
+   second; queried fresh each tick so it survives client navigations.
+   --------------------------------------------------------------- */
+
+const jakartaTime = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Jakarta',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23',
+});
+
+function updateLocalTime() {
+  const el = document.getElementById('local-time');
+  if (el) el.textContent = jakartaTime.format(new Date());
+}
+
+setInterval(updateLocalTime, 1000);
+updateLocalTime();
+
+/* ---------------------------------------------------------------
    Delegated events (survive client-side navigations)
    --------------------------------------------------------------- */
 
@@ -136,6 +157,7 @@ document.addEventListener('astro:page-load', () => {
   setTocOpen(false);
   updateMobileBar();
   updateScrollspy();
+  updateLocalTime();
 });
 
 updateMobileBar();

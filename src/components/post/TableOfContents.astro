@@ -67,13 +67,15 @@ const tocHtml = renderNodes(buildTree(headings));
 
 {
   headings.length > 0 && (
-    <nav class="toc" aria-label="Table of contents">
+    <>
       <p class="toc-title">Outline</p>
-      <button class="toc-close" type="button" aria-label="Close outline">×</button>
-      <ul class="toc-list">
-        <Fragment set:html={tocHtml} />
-      </ul>
-    </nav>
+      <nav class="toc" aria-label="Table of contents">
+        <button class="toc-close" type="button" aria-label="Close outline">×</button>
+        <ul class="toc-list">
+          <Fragment set:html={tocHtml} />
+        </ul>
+      </nav>
+    </>
   )
 }
 {/* Scrollspy behaviour lives in src/scripts/site.ts. */}

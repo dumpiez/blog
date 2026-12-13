@@ -10,6 +10,59 @@ interface Props {
 }
 
 const { headings } = Astro.props;
+
+interface TocNode {
+  heading: TocHeading;
+  children: TocNode[];
+}
+
+/** Build a tree from the flat heading list by depth (## is the top level). */
+function buildTree(items: TocHeading[]): TocNode[] {
+  const roots: TocNode[] = [];
+  const stack: Array<{ depth: number; node: TocNode }> = [];
+
+  for (const heading of items) {
+    const node: TocNode = { heading, children: [] };
+
+    while (stack.length > 0 && stack[stack.length - 1].depth >= heading.depth) {
+      stack.pop();
+    }
+
+    if (stack.length === 0) {
+      roots.push(node);
+    } else {
+      stack[stack.length - 1].node.children.push(node);
+    }
+
+    stack.push({ depth: heading.depth, node });
+  }
+
+  return roots;
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+function renderNodes(nodes: TocNode[]): string {
+  return nodes
+    .map((node) => {
+      const slug = escapeHtml(node.heading.slug);
+      const label = escapeHtml(node.heading.text);
+      const children = node.children.length > 0
+        ? `<ul class="toc-sublist">${renderNodes(node.children)}</ul>`
+        : '';
+
+      return `<li class="toc-item depth-${node.heading.depth}"><a href="#${slug}" data-toc-link="${slug}">${label}</a>${children}</li>`;
+    })
+    .join('');
+}
+
+const tocHtml = renderNodes(buildTree(headings));
 ---
 
 {
@@ -18,50 +71,9 @@ const { headings } = Astro.props;
       <p class="toc-title">Outline</p>
       <button class="toc-close" type="button" aria-label="Close outline">×</button>
       <ul class="toc-list">
-        {headings.map((heading) => (
-          <li class:list={['toc-item', `depth-${heading.depth}`]}>
-            <a href={`#${heading.slug}`} data-toc-link={heading.slug}>
-              {heading.text}
-            </a>
-          </li>
-        ))}
+        <Fragment set:html={tocHtml} />
       </ul>
     </nav>
   )
 }
-
-<script>
-  const links = document.querySelectorAll('[data-toc-link]');
-  const linkBySlug = new Map<string, Element>();
-
-  links.forEach((link) => {
-    const slug = link.getAttribute('data-toc-link');
-    if (slug) linkBySlug.set(slug, link);
-  });
-
-  const headings = [...linkBySlug.keys()].flatMap((slug) => {
-    const heading = document.getElementById(slug);
-    return heading ? [heading] : [];
-  });
-
-  if (headings.length > 0 && 'IntersectionObserver' in window) {
-    let activeLink: Element | null = null;
-
-    const setActive = (slug: string) => {
-      if (activeLink) activeLink.classList.remove('is-active');
-      activeLink = linkBySlug.get(slug) ?? null;
-      if (activeLink) activeLink.classList.add('is-active');
-    };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setActive(entry.target.id);
-        }
-      },
-      { rootMargin: '-96px 0px -65% 0px', threshold: 0 }
-    );
-
-    headings.forEach((heading) => observer.observe(heading));
-  }
-</script>
+{/* Scrollspy behaviour lives in src/scripts/site.ts. */}

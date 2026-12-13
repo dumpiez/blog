@@ -102,6 +102,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
 }
 
 body {
@@ -710,10 +712,40 @@ hr {
      scrolls internally instead of pushing the article far down. */
   max-height: 45vh;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* Slim themed scrollbars everywhere (page, outline, code blocks):
+   transparent track, muted rounded thumb, pink on hover. */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+/* The outline's internal scrollbar is slimmer still. */
+.toc::-webkit-scrollbar {
+  width: 5px;
 }
 
 .toc-title {
+  display: inline-block;
   margin: 0 0 0.6rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -746,6 +778,8 @@ hr {
   line-height: 1.45;
   text-decoration: none;
   overflow-wrap: anywhere;
+  transition: color 0.15s ease, font-size 0.15s ease, text-shadow 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .toc-item a:hover {
@@ -754,42 +788,55 @@ hr {
 
 .toc-item a.is-active {
   color: var(--accent);
-  font-weight: 700;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-shadow: 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
 /* Nested outline: ## is the top-level heading (articles use no #),
-   so it renders bold with no marker; deeper headings indent further
-   and carry a dash marker, mirroring the ## / ### / #### structure
-   of the source — e.g. "Title", "– Subtitle", "– Sub-sub". */
+   so it renders bold with no marker; deeper headings live in nested
+   sub-lists (indented by the list structure itself, with a guide
+   line + horizontal connector ticks joining each entry to it). */
 .toc-item.depth-2 a {
   color: var(--text);
   font-weight: 600;
 }
 
-.toc-item.depth-3 a::before,
-.toc-item.depth-4 a::before,
-.toc-item.depth-5 a::before,
-.toc-item.depth-6 a::before {
-  content: '–';
-  margin-right: 0.45rem;
-  color: var(--text-muted);
-  font-weight: 400;
-}
-
-.toc-item.depth-4 a {
+/* Indentation comes from the nested list structure; the left border
+   is the tree guide line running down each child group, and each
+   nested entry gets a short horizontal tick connecting its first
+   text line back to that guide line. */
+.toc-sublist {
+  list-style: none;
+  margin: 0;
   padding-left: 0.9rem;
+  border-left: 1px solid var(--border);
 }
 
-.toc-item.depth-5 a {
-  padding-left: 1.8rem;
+.toc-sublist > .toc-item {
+  position: relative;
 }
 
-.toc-item.depth-6 a {
-  padding-left: 2.7rem;
+.toc-sublist > .toc-item::before {
+  content: '';
+  position: absolute;
+  left: -0.9rem;
+  top: 0.9rem;
+  width: 0.65rem;
+  height: 1px;
+  background: var(--border-strong);
+  transition: background-color 0.15s ease;
 }
 
-.toc-item a.is-active::before {
+.toc-item:has(> a.is-active)::before {
+  background: var(--accent);
+}
+
+/* Higher specificity than the depth-2 top-level rule above, so the
+   active top-level entry also turns pink (not just its background). */
+.toc-item.depth-2 a.is-active {
   color: var(--accent);
+  font-weight: 600;
 }
 
 @media (min-width: 1240px) {
@@ -1365,6 +1412,13 @@ hr {
   }
 }
 
+/* Page navigation transitions (Astro ClientRouter): a short,
+   quiet cross-fade between pages. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.22s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -1375,5 +1429,10 @@ hr {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
   }
 }

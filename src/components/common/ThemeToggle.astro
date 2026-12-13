@@ -41,19 +41,4 @@ const { class: className } = Astro.props;
     <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path>
   </svg>
 </button>
-
-<script>
-  const button = document.getElementById('theme-toggle');
-
-  button?.addEventListener('click', () => {
-    const root = document.documentElement;
-    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    root.dataset.theme = next;
-
-    try {
-      localStorage.setItem('theme', next);
-    } catch {
-      // Ignore storage failures (private mode, disabled storage).
-    }
-  });
-</script>
+{/* Behaviour lives in src/scripts/site.ts (delegated, router-safe). */}

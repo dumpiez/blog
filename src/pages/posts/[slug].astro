@@ -1,0 +1,21 @@
+---
+import { getCollection, render } from 'astro:content';
+import PostLayout from '../../layouts/PostLayout.astro';
+import { isVisible } from '../../utils/content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => isVisible(data));
+
+  return posts.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<PostLayout entry={entry} headings={headings}>
+  <Content />
+</PostLayout>

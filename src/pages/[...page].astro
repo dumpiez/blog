@@ -1,0 +1,74 @@
+---
+import type { GetStaticPathsOptions, Page } from 'astro';
+import type { CollectionEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DiaryList from '../components/diary/DiaryList.astro';
+import Pagination from '../components/common/Pagination.astro';
+import { siteConfig } from '../config/site';
+import { isVisible, sortByDateDesc } from '../utils/content';
+
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+  const entries = await getCollection('daily', ({ data }) => isVisible(data));
+  const regular = sortByDateDesc(entries.filter((entry) => !entry.data.pinned));
+
+  return paginate(regular, { pageSize: siteConfig.pagination.diaryPerPage });
+}
+
+const { page } = Astro.props as { page: Page<CollectionEntry<'daily'>> };
+
+const allEntries = await getCollection('daily', ({ data }) => isVisible(data));
+const pinned = sortByDateDesc(allEntries.filter((entry) => entry.data.pinned));
+const total = allEntries.length;
+
+const isFirstPage = page.currentPage === 1;
+const pageTitle = isFirstPage ? undefined : `Diary — page ${page.currentPage}`;
+const pageDescription = isFirstPage
+  ? siteConfig.description
+  : `Diary entries, page ${page.currentPage}.`;
+---
+
+<BaseLayout title={pageTitle} description={pageDescription}>
+  <section class="page-intro">
+    <h1>Diary</h1>
+    <p>{siteConfig.subtitle}</p>
+    <p class="stats">
+      {total} {total === 1 ? 'entry' : 'entries'}
+      {
+        pinned.length > 0 && (
+          <>
+            <span aria-hidden="true"> · </span>
+            {pinned.length} pinned
+          </>
+        )
+      }
+      <span aria-hidden="true"> · </span>
+      newest first
+    </p>
+  </section>
+
+  {
+    isFirstPage && pinned.length > 0 && (
+      <section aria-labelledby="pinned-heading">
+        <h2 class="section-label" id="pinned-heading">
+          Pinned
+        </h2>
+        <DiaryList entries={pinned} showPinned grouped={false} />
+      </section>
+    )
+  }
+
+  {
+    page.data.length > 0 ? (
+      <DiaryList entries={page.data} />
+    ) : (
+      pinned.length === 0 && (
+        <p class="empty-state">
+          No diary entries yet. Run <code>npm run add_diary</code> to write the first page.
+        </p>
+      )
+    )
+  }
+
+  <Pagination page={page} baseUrl="/" />
+</BaseLayout>

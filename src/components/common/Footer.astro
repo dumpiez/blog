@@ -1,0 +1,16 @@
+---
+import { siteConfig } from '../../config/site';
+
+const year = new Date().getUTCFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <span>© {year} {siteConfig.author}</span>
+    <span>
+      Powered by <a href="https://astro.build/" target="_blank" rel="noopener">Astro</a>
+      <span aria-hidden="true"> · </span>
+      Inspired by <a href="https://github.com/God-2077/astro-daybook" target="_blank" rel="noopener">Daybook</a>
+    </span>
+  </div>
+</footer>

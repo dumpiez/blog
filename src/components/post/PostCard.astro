@@ -1,0 +1,29 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { postHref } from '../../utils/content';
+import { formatFullDate } from '../../utils/date';
+
+interface Props {
+  entry: CollectionEntry<'posts'>;
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const href = postHref(entry);
+---
+
+<li>
+  <a class="entry-card post-card" href={href}>
+    <div class="post-meta">
+      <time datetime={data.date.toISOString()}>{formatFullDate(data.date)}</time>
+    </div>
+
+    <h2 class="post-title">{data.title}</h2>
+
+    {data.description && <p class="post-description">{data.description}</p>}
+
+    <div class="entry-footer">
+      <span class="read-link">Read article →</span>
+    </div>
+  </a>
+</li>

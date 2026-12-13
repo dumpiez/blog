@@ -1,0 +1,81 @@
+---
+interface Props {
+  page: {
+    currentPage: number;
+    lastPage: number;
+    url: {
+      prev?: string;
+      next?: string;
+    };
+  };
+  baseUrl: string;
+}
+
+const { page, baseUrl } = Astro.props;
+const { currentPage, lastPage, url } = page;
+
+function hrefFor(pageNumber: number): string {
+  if (pageNumber === 1) return baseUrl;
+  const base = baseUrl === '/' ? '' : baseUrl.replace(/\/$/, '');
+  return `${base}/${pageNumber}`;
+}
+
+const items: Array<number | 'ellipsis'> = [];
+
+if (lastPage <= 7) {
+  for (let pageNumber = 1; pageNumber <= lastPage; pageNumber += 1) {
+    items.push(pageNumber);
+  }
+} else {
+  items.push(1);
+
+  if (currentPage > 3) items.push('ellipsis');
+
+  const start = Math.max(2, currentPage - 1);
+  const end = Math.min(lastPage - 1, currentPage + 1);
+
+  for (let pageNumber = start; pageNumber <= end; pageNumber += 1) {
+    items.push(pageNumber);
+  }
+
+  if (currentPage < lastPage - 2) items.push('ellipsis');
+
+  items.push(lastPage);
+}
+---
+
+{
+  lastPage > 1 && (
+    <nav class="pagination" aria-label="Pagination">
+      {url.prev ? (
+        <a href={url.prev} rel="prev">
+          ← Prev
+        </a>
+      ) : (
+        <span class="disabled">← Prev</span>
+      )}
+
+      {items.map((item) =>
+        item === 'ellipsis' ? (
+          <span class="ellipsis" aria-hidden="true">
+            …
+          </span>
+        ) : item === currentPage ? (
+          <span class="current" aria-current="page">
+            {item}
+          </span>
+        ) : (
+          <a href={hrefFor(item)}>{item}</a>
+        )
+      )}
+
+      {url.next ? (
+        <a href={url.next} rel="next">
+          Next →
+        </a>
+      ) : (
+        <span class="disabled">Next →</span>
+      )}
+    </nav>
+  )
+}

@@ -1,0 +1,14 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import PostCard from './PostCard.astro';
+
+interface Props {
+  entries: CollectionEntry<'posts'>[];
+}
+
+const { entries } = Astro.props;
+---
+
+<ol class="post-list">
+  {entries.map((entry) => <PostCard entry={entry} />)}
+</ol>

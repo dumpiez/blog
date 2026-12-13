@@ -1,0 +1,38 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import { siteConfig } from '../config/site';
+import { excerpt } from '../utils/content';
+import { formatDateTime } from '../utils/date';
+
+interface Props {
+  entry: CollectionEntry<'daily'>;
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+
+const heading = data.title ?? formatDateTime(data.date);
+const description = data.title
+  ? excerpt(entry.body ?? '', 160)
+  : `A diary entry from ${formatDateTime(data.date)} by ${siteConfig.author}.`;
+---
+
+<BaseLayout title={heading} description={description} type="article" publishedTime={data.date}>
+  <article>
+    <header class="entry-page-header">
+      <p class="eyebrow">Diary</p>
+      <h1>{heading}</h1>
+      <div class="entry-page-meta">
+        <time datetime={data.date.toISOString()}>{formatDateTime(data.date)}</time>
+        {data.pinned && <span class="badge-pinned">Pinned</span>}
+      </div>
+    </header>
+
+    <div class="prose">
+      <slot />
+    </div>
+
+    <a class="back-link" href="/">← Back to diary</a>
+  </article>
+</BaseLayout>

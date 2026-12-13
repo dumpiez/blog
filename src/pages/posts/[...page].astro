@@ -1,0 +1,47 @@
+---
+import type { GetStaticPathsOptions, Page } from 'astro';
+import type { CollectionEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/post/PostList.astro';
+import Pagination from '../../components/common/Pagination.astro';
+import { siteConfig } from '../../config/site';
+import { isVisible, sortByDateDesc } from '../../utils/content';
+
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+  const posts = await getCollection('posts', ({ data }) => isVisible(data));
+
+  return paginate(sortByDateDesc(posts), { pageSize: siteConfig.pagination.postsPerPage });
+}
+
+const { page } = Astro.props as { page: Page<CollectionEntry<'posts'>> };
+const isFirstPage = page.currentPage === 1;
+const pageTitle = isFirstPage ? 'Articles' : `Articles — page ${page.currentPage}`;
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={`Longer notes and essays by ${siteConfig.author}.`}
+>
+  <section class="page-intro">
+    <h1>Articles</h1>
+    <p>Longer notes, essays, and things worth keeping.</p>
+    <p class="stats">
+      {page.total} {page.total === 1 ? 'article' : 'articles'}
+      <span aria-hidden="true"> · </span>
+      newest first
+    </p>
+  </section>
+
+  {
+    page.data.length > 0 ? (
+      <PostList entries={page.data} />
+    ) : (
+      <p class="empty-state">
+        No articles yet. Run <code>npm run add_article "My title"</code> to start one.
+      </p>
+    )
+  }
+
+  <Pagination page={page} baseUrl="/posts" />
+</BaseLayout>

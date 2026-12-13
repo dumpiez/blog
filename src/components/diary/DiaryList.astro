@@ -1,0 +1,35 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import DiaryCard from './DiaryCard.astro';
+import { groupByMonth } from '../../utils/content';
+
+interface Props {
+  entries: CollectionEntry<'daily'>[];
+  showPinned?: boolean;
+  grouped?: boolean;
+}
+
+const { entries, showPinned = false, grouped = true } = Astro.props;
+
+const groups = grouped
+  ? groupByMonth(entries)
+  : [{ key: 'all', label: '', entries }];
+---
+
+{
+  groups.map((group) => (
+    <section class="month-group" aria-label={group.label || 'Entries'}>
+      {group.label && (
+        <h2 class="month-heading">
+          {group.label}
+          <span class="count">{group.entries.length}</span>
+        </h2>
+      )}
+      <ol class="entry-list">
+        {group.entries.map((entry) => (
+          <DiaryCard entry={entry} showPinned={showPinned} />
+        ))}
+      </ol>
+    </section>
+  ))
+}

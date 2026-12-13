@@ -1,0 +1,66 @@
+---
+export interface TocHeading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: TocHeading[];
+}
+
+const { headings } = Astro.props;
+---
+
+{
+  headings.length > 0 && (
+    <nav class="toc" aria-label="Table of contents">
+      <p class="toc-title">Outline</p>
+      <ul class="toc-list">
+        {headings.map((heading) => (
+          <li class:list={['toc-item', `depth-${heading.depth}`]}>
+            <a href={`#${heading.slug}`} data-toc-link={heading.slug}>
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<script>
+  const links = document.querySelectorAll('[data-toc-link]');
+  const linkBySlug = new Map<string, Element>();
+
+  links.forEach((link) => {
+    const slug = link.getAttribute('data-toc-link');
+    if (slug) linkBySlug.set(slug, link);
+  });
+
+  const headings = [...linkBySlug.keys()].flatMap((slug) => {
+    const heading = document.getElementById(slug);
+    return heading ? [heading] : [];
+  });
+
+  if (headings.length > 0 && 'IntersectionObserver' in window) {
+    let activeLink: Element | null = null;
+
+    const setActive = (slug: string) => {
+      if (activeLink) activeLink.classList.remove('is-active');
+      activeLink = linkBySlug.get(slug) ?? null;
+      if (activeLink) activeLink.classList.add('is-active');
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        }
+      },
+      { rootMargin: '-96px 0px -65% 0px', threshold: 0 }
+    );
+
+    headings.forEach((heading) => observer.observe(heading));
+  }
+</script>

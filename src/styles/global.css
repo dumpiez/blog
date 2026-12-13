@@ -13,16 +13,11 @@
     U+2460-24FF, U+2500-25FF, U+2600-26FF, U+2700-27BF, U+FB00-FB06;
 }
 
-@font-face {
-  font-family: 'ChillRoundF';
-  src: url('/fonts/ChillRoundF-subset.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0020-007E, U+00A0-00FF, U+0100-017F, U+0180-024F, U+0370-03FF,
-    U+2000-206F, U+2070-209C, U+20A0-20BF, U+2100-214F, U+2190-21FF, U+2200-22FF,
-    U+2460-24FF, U+2500-25FF, U+2600-26FF, U+2700-27BF, U+FB00-FB06;
-}
+/* NOTE: no font-weight: 700 @font-face on purpose — the subset is a
+   single regular-weight font, so declaring a 700 face would stop the
+   browser synthesising bold from the regular outlines and **bold**
+   text would look regular. With only the 400 face declared, bold
+   requests get proper synthetic emboldening. */
 
 /* ---------------------------------------------------------------
    Design tokens
@@ -1111,6 +1106,51 @@ hr {
 
 .prose li {
   margin: 0.3em 0;
+}
+
+/* Task-list checkboxes (GFM) */
+.prose li > input[type='checkbox'] {
+  accent-color: var(--accent);
+  margin: 0 0.4em 0 0;
+  vertical-align: -0.08em;
+}
+
+/* Definition lists (remark-deflist) */
+.prose dl {
+  margin: 0 0 1.15em;
+}
+
+.prose dt {
+  margin-top: 1em;
+  font-weight: 700;
+}
+
+.prose dd {
+  margin: 0 0 0.5em 1.5em;
+  color: var(--text-secondary);
+}
+
+.prose mark {
+  padding: 0.05em 0.3em;
+  border-radius: 3px;
+  background: var(--accent-soft);
+  color: inherit;
+}
+
+.prose figure {
+  margin: 1.6em 0;
+}
+
+.prose figcaption {
+  margin-top: 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.prose strong,
+.prose b {
+  font-weight: 700;
 }
 
 .prose blockquote {

@@ -17,6 +17,7 @@
     "@astrojs/sitemap": "^3.6.0",
     "astro": "^5.14.0",
     "date-fns": "^4.1.0",
+    "remark-deflist": "^1.0.0",
     "sharp": "^0.34.5",
     "slugify": "^1.6.6"
   },

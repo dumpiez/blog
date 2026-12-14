@@ -30,27 +30,27 @@ const pageDescription = isFirstPage
 
 <BaseLayout title={pageTitle} description={pageDescription}>
   <section class="page-intro home-intro">
-    <div>
+    <div class="home-title-row">
       <h1>Diary</h1>
-      <p>{siteConfig.subtitle}</p>
-      <p class="stats">
-        {total} {total === 1 ? 'entry' : 'entries'}
-        {
-          pinned.length > 0 && (
-            <>
-              <span aria-hidden="true"> · </span>
-              {pinned.length} pinned
-            </>
-          )
-        }
-        <span aria-hidden="true"> · </span>
-        newest first
-      </p>
+      <div class="time-for-me">
+        <span class="time-value" id="local-time">--:--:--</span>
+        <span class="time-label">Jakarta, Indonesia</span>
+      </div>
     </div>
-    <div class="time-for-me">
-      <span class="time-value" id="local-time">--:--:--</span>
-      <span class="time-label">Time for me in Asia/Jakarta</span>
-    </div>
+    <p>{siteConfig.subtitle}</p>
+    <p class="stats">
+      {total} {total === 1 ? 'entry' : 'entries'}
+      {
+        pinned.length > 0 && (
+          <>
+            <span aria-hidden="true"> · </span>
+            {pinned.length} pinned
+          </>
+        )
+      }
+      <span aria-hidden="true"> · </span>
+      newest first
+    </p>
   </section>
 
   {

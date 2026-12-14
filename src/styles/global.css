@@ -324,13 +324,13 @@ hr {
   font-variant-numeric: tabular-nums;
 }
 
-/* Diary home header: title block left, live clock right. */
-.home-intro {
+/* Diary home header: title row splits title (left) from the live
+   clock (right); subtitle/stats span the full width below. */
+.home-title-row {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 0.75rem 2rem;
+  gap: 1rem 2rem;
 }
 
 .time-for-me {
@@ -1321,14 +1321,13 @@ hr {
     row-gap: 0;
   }
 
-  .home-intro {
-    flex-direction: column;
+  /* Clock stays on the title row on phones, slightly smaller. */
+  .time-for-me {
+    padding-top: 0.2rem;
   }
 
-  .time-for-me {
-    align-items: flex-start;
-    padding-top: 0;
-    text-align: left;
+  .time-value {
+    font-size: 1.05rem;
   }
 
   .diary-entry {

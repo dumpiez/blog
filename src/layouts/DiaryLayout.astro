@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
+import MobileTocBar from '../components/common/MobileTocBar.astro';
 import { siteConfig } from '../config/site';
 import { excerpt } from '../utils/content';
 import { formatDateTime } from '../utils/date';
@@ -35,4 +36,6 @@ const description = data.title
 
     <a class="back-link" href="/">← Back to diary</a>
   </article>
+
+  <MobileTocBar title={heading} withButton={false} />
 </BaseLayout>

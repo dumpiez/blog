@@ -46,8 +46,10 @@ function updateMobileBar() {
 
   if (!bar || !title) return;
 
-  /* Show once the title's bottom edge scrolls above the bar line. */
-  bar.classList.toggle('is-visible', title.getBoundingClientRect().bottom < 72);
+  /* Show once the title's top edge scrolls up to the bar line (72px).
+     Using the top edge (not the bottom) means even short entries on
+     tall tablet viewports can trigger it before max scroll. */
+  bar.classList.toggle('is-visible', title.getBoundingClientRect().top < 72);
 }
 
 /* ---------------------------------------------------------------

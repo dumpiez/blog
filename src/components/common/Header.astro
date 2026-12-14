@@ -12,7 +12,10 @@ function isActive(href: string): boolean {
 
 <header class="site-header">
   <div class="container header-inner">
-    <a class="site-brand" href="/">{siteConfig.name}</a>
+    <a class="site-brand" href="/">
+      <img class="site-brand-icon" src="/favicon.svg" alt="" width="26" height="26" />
+      {siteConfig.name}
+    </a>
     <nav class="site-nav" aria-label="Main navigation">
       {
         siteConfig.navigation.map((item) => (
